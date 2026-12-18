@@ -1,4 +1,4 @@
-import { FileView, Plugin, TFile, View, WorkspaceLeaf } from 'obsidian';
+import { FileView, Plugin, TFile, View, WorkspaceLeaf, WorkspaceSidedock } from 'obsidian';
 declare module "obsidian" {
 	interface WorkspaceLeaf {
 		containerEl: HTMLElement;
@@ -19,7 +19,18 @@ export default class MyPlugin extends Plugin {
 		const workspace = this.app.workspace;
 		let is_open = false;
 		workspace.iterateAllLeaves((leaf) => {
-			if(leaf.getViewState().type === "file-explorer" && window.getComputedStyle(leaf.containerEl, null).display !== "none")
+			if(leaf.getViewState().type !== "file-explorer")
+			{
+				return;
+			}
+			// A collapsed sidebar counts as closed: the core reveal command
+			// would expand it, so leave it alone.
+			const root = leaf.getRoot();
+			if((root === workspace.leftSplit || root === workspace.rightSplit) && (root as WorkspaceSidedock).collapsed)
+			{
+				return;
+			}
+			if(window.getComputedStyle(leaf.containerEl, null).display !== "none")
 			{
 				is_open = true;
 			}
